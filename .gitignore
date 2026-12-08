@@ -1,0 +1,29 @@
+# Local Python environment
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# Generated databases, models and logs
+data/chroma/
+data/chroma_db/
+models/
+logs/
+*.log
+
+# Local writing process
+docs/researchwrite/
+
+# Editor and OS files
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
