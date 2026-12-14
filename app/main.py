@@ -1,14 +1,47 @@
-from time import perf_counter
+import asyncio
+from contextlib import asynccontextmanager
 from uuid import UUID
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from openai import APIError, APITimeoutError, AsyncOpenAI
 
-from .schemas import ChatRequest, ChatResponse, ErrorDetail, ErrorResponse, GiveItem, Health
+from .chat import answer_chat
+from .config import env, npcs, settings
+from .llm import InvalidModelOutput
+from .retrieval import Retriever
+from .schemas import ChatRequest, ChatResponse, ErrorDetail, ErrorResponse, Health
 
 
-app = FastAPI(title="NPC对话服务（mock）", version="0.1.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if settings.mode == "mock":
+        yield
+        return
+
+    if not (settings.base_url and settings.model and env.get("OPENAI_API_KEY")):
+        raise RuntimeError("请在项目.env填写OPENAI_BASE_URL、OPENAI_API_KEY和LLM_MODEL")
+    if settings.base_url.endswith(("/chat/completions", "/responses")):
+        raise RuntimeError("OPENAI_BASE_URL只填接口前缀，请去掉末尾的/chat/completions或/responses")
+    if not settings.chroma_path.is_dir():
+        raise RuntimeError("请先运行python -m scripts.build_index建立本地知识库")
+    retriever = Retriever(settings.embedding_model, settings.chroma_path)
+    async with AsyncOpenAI(
+        api_key=env["OPENAI_API_KEY"],
+        base_url=settings.base_url,
+        timeout=settings.llm_timeout,
+        max_retries=0,
+    ) as client:
+        app.state.live = (retriever, client)
+        try:
+            yield
+        finally:
+            app.state.live = None
+
+
+app = FastAPI(title="NPC对话服务", version="0.2.0", lifespan=lifespan)
+app.state.live = None
 
 
 def error_response(status: int, request_id: UUID | None, detail: ErrorDetail) -> JSONResponse:
@@ -39,43 +72,31 @@ async def health() -> Health:
     responses={
         404: {"model": ErrorResponse, "description": "NPC未配置"},
         422: {"model": ErrorResponse, "description": "请求参数不符合协议"},
-        504: {"model": ErrorResponse, "description": "模拟模型超时"},
+        502: {"model": ErrorResponse, "description": "模型调用失败或响应无效"},
+        504: {"model": ErrorResponse, "description": "模型响应超时"},
     },
 )
 async def chat(body: ChatRequest) -> ChatResponse | JSONResponse:
-    """仅用于Unity联调。固定问法见共享样例，不访问在线模型。"""
-    start = perf_counter()
-    if body.npcId != "quartermaster":
+    """使用模拟问答或本地检索加OpenAI兼容接口生成，模式由服务端配置。"""
+    npc = npcs.get(body.npcId)
+    if npc is None:
         return error_response(
             404, body.requestId, ErrorDetail(code="NPC_NOT_FOUND", message="未配置该NPC")
         )
-    if body.question == "[mock:timeout]":
+    try:
+        if app.state.live is None and body.question == "[mock:timeout]":
+            raise TimeoutError
+        async with asyncio.timeout(settings.chat_timeout):
+            return await answer_chat(body, npc, app.state.live)
+    except (TimeoutError, APITimeoutError):
         return error_response(
             504, body.requestId, ErrorDetail(code="TIMEOUT", message="模型响应超时")
         )
-
-    question = body.question.rstrip("？?。")
-    stock = body.context.npcAmmoStock
-    actions = []
-    sources = []
-    if question in {"A区哪里能找到补给", "A区哪里补给"}:
-        answer = "A区仓库设有补给点。"
-        sources = ["kb_001"]
-    elif question == "军需官还有弹药吗":
-        answer = f"还剩{stock}份弹药补给。"
-    elif question == "给我一份弹药":
-        if stock > 0:
-            answer = "可以给你一份弹药补给。"
-            actions = [GiveItem(type="give_item", item="ammo", count=1)]
-        else:
-            answer = "库存不足，无法发放补给。"
-    else:
-        answer = "这件事我暂时不清楚。"
-
-    return ChatResponse(
-        requestId=body.requestId,
-        answer=answer,
-        actions=actions,
-        sources=sources,
-        costMs=int((perf_counter() - start) * 1000),
-    )
+    except InvalidModelOutput:
+        return error_response(
+            502, body.requestId, ErrorDetail(code="INVALID_MODEL_OUTPUT", message="模型回答格式无效")
+        )
+    except APIError:
+        return error_response(
+            502, body.requestId, ErrorDetail(code="MODEL_UNAVAILABLE", message="模型服务暂不可用")
+        )

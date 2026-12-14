@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 from httpx import ASGITransport, AsyncClient
 
+from app.config import npcs
 from app.main import app
 from app.schemas import ChatResponse, ErrorResponse
 
@@ -32,6 +33,18 @@ async def test_health(client):
     response = await client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+@pytest.mark.parametrize("question, field, sources", [
+    ("教官好。", "greeting", []),
+    ("怎么打开对话面板？", "lesson", ["kb_016"]),
+    ("背包按哪个键打开？", "unknown", []),
+])
+async def test_preview_instructor(client, question, field, sources):
+    result = (await client.post("/chat", json={**example("knowledge"), "question": question})).json()
+    assert result["answer"] == getattr(npcs["quartermaster"], field)
+    assert result["sources"] == sources
+    assert result["actions"] == []
 
 
 async def test_published_contract(client):

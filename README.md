@@ -2,7 +2,7 @@
 
 题目：基于大语言模型与RAG的射击游戏智能NPC对话系统设计与实现。
 
-本分支提供可供Unity联调的本地FastAPI模拟服务。当前使用固定问答，不需要模型密钥。后续接入本地知识检索和在线大模型。
+Unity只访问本机FastAPI。默认`mock`使用固定问答，无需密钥；`live`先用本地BGE和Chroma检索，再通过OpenAI兼容中转站的Responses接口生成回答。
 
 ## 运行模拟服务
 
@@ -13,7 +13,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-本机已完成T01，直接启动即可：
+装好依赖后启动：
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
@@ -31,7 +31,42 @@ Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:8000/chat' -ContentType 'a
 
 预期回答为“A区仓库设有补给点。”，`sources`含`kb_001`，`actions`为空。把文件名换成`give.request.json`可查看动作提议。服务本身不修改Unity状态。
 
-[共享样例](contracts/examples/)包含7组请求和预期响应。联调时按[接口协议](docs/03-接口协议.md)使用固定问法，其他问题统一返回未知。序列化格式见[OpenAPI](contracts/openapi.json)。
+[共享样例](contracts/examples/)包含7组固定问答和异常场景。字段见[接口协议](docs/03-接口协议.md)和[OpenAPI](contracts/openapi.json)。
+
+## 试用军需官陆峥
+
+打开[接口页面](http://127.0.0.1:8000/docs)，展开`POST /chat`，点`Try it out`，粘贴[示例请求](contracts/examples/knowledge.request.json)的完整内容。只改`question`，点`Execute`，看返回的`answer`和`sources`。
+
+| mock试问 | 预期表现 |
+|---|---|
+| 教官好。 | 直接询问玩家遇到的问题 |
+| 你有什么爱好？ | 聊旧明信片和营地速写 |
+| 怎么打开对话面板？ | 分步说明操作和成功标志，引用`kb_016` |
+| 背包按哪个键打开？ | 没有准确键位，提示玩家核对 |
+
+修改[角色配置](config/npcs.json)后按Ctrl+C停止服务，再执行启动命令。`style`控制在线回答的口吻，`teaching`控制教学方式，`hobbies`填写爱好。`mock`不会自动改写台词，改风格时可同步修改开场白`greeting`、演示教学`lesson`和资料不足时的答复`unknown`。只改人设不用重建索引。
+
+## 接入中转站
+
+1. 首次使用检索时，在项目目录安装依赖、建立索引。本机已建好，换电脑或更新[知识条目](data/knowledge.jsonl)后按需执行。首次建库需下载模型，也可将完整模型放在`models/bge-small-zh-v1.5/`。
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-rag.txt
+.\.venv\Scripts\python.exe -m scripts.build_index
+```
+
+2. 打开项目根目录下的`.env`。如果没有此文件，复制[配置模板](.env.example)并将副本改名为`.env`。按中转站文档填写：
+
+```dotenv
+LLM_MODE=live
+OPENAI_BASE_URL=https://relay.example.com/v1
+OPENAI_API_KEY=替换为中转站密钥
+LLM_MODEL=替换为中转站提供的模型ID
+```
+
+3. 重启服务，试问“怎么翻以前的聊天记录？”。核对回答是否提到向上滚动，且`sources`含`kb_017`。再问“背包按哪个键打开？”，检查是否避免编造键位。
+
+示例域名需替换为实际地址。SDK会在地址后追加`/responses`，中转站和模型需要支持[Responses结构化输出](https://developers.openai.com/api/docs/guides/structured-outputs)。在线请求会把人设、问题、当前游戏状态和检索片段发往中转站，并可能消耗额度。密钥只填本地`.env`。切回`LLM_MODE=mock`并重启即可离线联调。
 
 ## 运行接口检查
 
@@ -54,17 +89,9 @@ Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:8000/chat' -ContentType 'a
 
 ## 当前状态
 
-截至2026-12-14，T01～T03已完成：环境、模拟接口、契约样例与自动检查。使用Python3.12.6，直接依赖见[requirements.txt](requirements.txt)。当前协议为v0.1草案，待同伴确认。
-
-工作分支为`LLM-RAG`。尚未接入真实模型、知识库或Unity场景。
+截至2026-12-14，`LLM-RAG`分支已验证本地检索、模拟中转站和7组接口样例。30条演示资料待同伴核对，真实中转站和Unity场景待联调。当前协议为v0.2.0草案。
 
 完整AI服务按约120～180小时估算；最小演示约40～60小时。具体安排见进度文档，时间不是已完成工作量。
-
-## 下一步
-
-T04：与同伴核对首批游戏设定，整理为带来源的知识条目并建立本地向量检索。
-
-后续每次指导只推进一小组任务，按“目标→操作→检查→记录”进行。功能完成且通过检查后，再更新进度。
 
 ## 文档约定
 

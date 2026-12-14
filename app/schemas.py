@@ -50,7 +50,7 @@ class ChatResponse(BaseModel):
 
 
 class ErrorDetail(BaseModel):
-    code: Literal["INVALID_REQUEST", "NPC_NOT_FOUND", "TIMEOUT"]
+    code: Literal["INVALID_REQUEST", "NPC_NOT_FOUND", "TIMEOUT", "MODEL_UNAVAILABLE", "INVALID_MODEL_OUTPUT"]
     message: Text
 
 
