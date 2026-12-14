@@ -1,0 +1,13 @@
+{
+  "requestId": "22222222-2222-4222-8222-222222222222",
+  "answer": "可以给你一份弹药补给。",
+  "actions": [
+    {
+      "type": "give_item",
+      "item": "ammo",
+      "count": 1
+    }
+  ],
+  "sources": [],
+  "costMs": 0
+}

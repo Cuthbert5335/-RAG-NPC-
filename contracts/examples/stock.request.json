@@ -1,0 +1,18 @@
+{
+  "requestId": "33333333-3333-4333-8333-333333333333",
+  "sessionId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+  "npcId": "quartermaster",
+  "playerId": "p1",
+  "question": "军需官还有弹药吗？",
+  "context": {
+    "hp": 60,
+    "ammo": 13,
+    "location": "base_a",
+    "npcAmmoStock": 5,
+    "lastActionResult": {
+      "requestId": "22222222-2222-4222-8222-222222222222",
+      "status": "success",
+      "reason": "OK"
+    }
+  }
+}

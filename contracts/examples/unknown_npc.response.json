@@ -1,0 +1,7 @@
+{
+  "requestId": "77777777-7777-4777-8777-777777777777",
+  "error": {
+    "code": "NPC_NOT_FOUND",
+    "message": "未配置该NPC"
+  }
+}

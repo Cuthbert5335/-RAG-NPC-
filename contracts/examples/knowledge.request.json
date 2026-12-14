@@ -1,0 +1,13 @@
+{
+  "requestId": "11111111-1111-4111-8111-111111111111",
+  "sessionId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  "npcId": "quartermaster",
+  "playerId": "p1",
+  "question": "A区哪里能找到补给？",
+  "context": {
+    "hp": 60,
+    "ammo": 3,
+    "location": "base_a",
+    "npcAmmoStock": 5
+  }
+}
