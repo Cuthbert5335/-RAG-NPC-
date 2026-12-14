@@ -1,0 +1,13 @@
+{
+  "requestId": "44444444-4444-4444-8444-444444444444",
+  "sessionId": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+  "npcId": "quartermaster",
+  "playerId": "p1",
+  "question": "给我一份弹药。",
+  "context": {
+    "hp": 60,
+    "ammo": 3,
+    "location": "base_a",
+    "npcAmmoStock": 0
+  }
+}

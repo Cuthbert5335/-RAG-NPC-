@@ -1,0 +1,338 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "NPC对话服务（mock）",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chat": {
+      "post": {
+        "summary": "Chat",
+        "description": "仅用于Unity联调。固定问法见共享样例，不访问在线模型。",
+        "operationId": "chat_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NPC未配置",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求参数不符合协议",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "模拟模型超时",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActionResult": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requestid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requestId",
+          "status",
+          "reason"
+        ],
+        "title": "ActionResult"
+      },
+      "ChatRequest": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requestid"
+          },
+          "sessionId": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Sessionid"
+          },
+          "npcId": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Npcid"
+          },
+          "playerId": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Playerid"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "context": {
+            "$ref": "#/components/schemas/GameContext"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requestId",
+          "sessionId",
+          "npcId",
+          "playerId",
+          "question",
+          "context"
+        ],
+        "title": "ChatRequest"
+      },
+      "ChatResponse": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requestid"
+          },
+          "answer": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Answer"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/GiveItem"
+            },
+            "type": "array",
+            "maxItems": 1,
+            "title": "Actions"
+          },
+          "sources": {
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "costMs": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Costms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requestId",
+          "answer",
+          "actions",
+          "sources",
+          "costMs"
+        ],
+        "title": "ChatResponse"
+      },
+      "ErrorDetail": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "NPC_NOT_FOUND",
+              "TIMEOUT"
+            ],
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorDetail"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "requestId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requestid"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requestId",
+          "error"
+        ],
+        "title": "ErrorResponse"
+      },
+      "GameContext": {
+        "properties": {
+          "hp": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Hp"
+          },
+          "ammo": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Ammo"
+          },
+          "location": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Location"
+          },
+          "npcAmmoStock": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Npcammostock"
+          },
+          "lastActionResult": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActionResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "hp",
+          "ammo",
+          "location",
+          "npcAmmoStock"
+        ],
+        "title": "GameContext"
+      },
+      "GiveItem": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "give_item",
+            "title": "Type"
+          },
+          "item": {
+            "type": "string",
+            "const": "ammo",
+            "title": "Item"
+          },
+          "count": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "item",
+          "count"
+        ],
+        "title": "GiveItem"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "Health"
+      }
+    }
+  }
+}

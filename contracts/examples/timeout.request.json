@@ -1,0 +1,13 @@
+{
+  "requestId": "55555555-5555-4555-8555-555555555555",
+  "sessionId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+  "npcId": "quartermaster",
+  "playerId": "p1",
+  "question": "[mock:timeout]",
+  "context": {
+    "hp": 60,
+    "ammo": 3,
+    "location": "base_a",
+    "npcAmmoStock": 5
+  }
+}

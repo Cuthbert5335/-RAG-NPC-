@@ -2,7 +2,44 @@
 
 题目：基于大语言模型与RAG的射击游戏智能NPC对话系统设计与实现。
 
-项目由两人合作：你负责PythonAI服务，同伴负责Unity客户端。游戏和服务在本地运行，生成回答时调用在线大模型。本目录用于保存AI服务的设计、后续代码及开发记录。
+本分支提供可供Unity联调的本地FastAPI模拟服务。当前使用固定问答，不需要模型密钥。后续接入本地知识检索和在线大模型。
+
+## 运行模拟服务
+
+在项目根目录打开PowerShell。新电脑首次使用时，先安装Python3.12并执行：
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+本机已完成T01，直接启动即可：
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+保持窗口开启。浏览器打开[健康检查](http://127.0.0.1:8000/health)，看到`{"status":"ok"}`即表示启动成功。[接口页面](http://127.0.0.1:8000/docs)可查看字段和试发请求。按Ctrl+C停止服务。
+
+## 试一次问答
+
+在同一目录打开第二个PowerShell窗口，发送随仓库提供的请求：
+
+```powershell
+Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:8000/chat' -ContentType 'application/json; charset=utf-8' -InFile '.\contracts\examples\knowledge.request.json' | ConvertTo-Json -Depth 5
+```
+
+预期回答为“A区仓库设有补给点。”，`sources`含`kb_001`，`actions`为空。把文件名换成`give.request.json`可查看动作提议。服务本身不修改Unity状态。
+
+[共享样例](contracts/examples/)包含7组请求和预期响应。联调时按[接口协议](docs/03-接口协议.md)使用固定问法，其他问题统一返回未知。序列化格式见[OpenAPI](contracts/openapi.json)。
+
+## 运行接口检查
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+测试直接调用应用，无需先启动Uvicorn。推送或提交PR后可在[GitHub Actions](https://github.com/Cuthbert5335/-RAG-NPC-/actions)查看远程检查。
 
 ## 先看哪里
 
@@ -17,13 +54,15 @@
 
 ## 当前状态
 
-2026-12-08已完成设计文档v0.1；电脑已检测到Python3.12和Git。工作分支为`LLM-RAG`，仓库为[团队GitHub仓库](https://github.com/Cuthbert5335/-RAG-NPC-)。业务代码、项目环境、GitHub自动检查及真实联调均未开始。接口仍为待同伴确认的草案。
+截至2026-12-14，T01～T03已完成：环境、模拟接口、契约样例与自动检查。使用Python3.12.6，直接依赖见[requirements.txt](requirements.txt)。当前协议为v0.1草案，待同伴确认。
+
+工作分支为`LLM-RAG`。尚未接入真实模型、知识库或Unity场景。
 
 完整AI服务按约120～180小时估算；最小演示约40～60小时。具体安排见进度文档，时间不是已完成工作量。
 
 ## 下一步
 
-从进度文档的T01开始：进入本目录，选择Python3.12并创建`.venv`。随后完成T02的健康检查与mock接口；在真实模型接入前，让同伴用接口样例开始开发。
+T04：与同伴核对首批游戏设定，整理为带来源的知识条目并建立本地向量检索。
 
 后续每次指导只推进一小组任务，按“目标→操作→检查→记录”进行。功能完成且通过检查后，再更新进度。
 

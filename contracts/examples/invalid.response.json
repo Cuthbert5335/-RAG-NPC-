@@ -1,0 +1,7 @@
+{
+  "requestId": "66666666-6666-4666-8666-666666666666",
+  "error": {
+    "code": "INVALID_REQUEST",
+    "message": "请求参数不符合协议"
+  }
+}

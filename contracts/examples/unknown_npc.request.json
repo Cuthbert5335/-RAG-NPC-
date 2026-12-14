@@ -1,0 +1,13 @@
+{
+  "requestId": "77777777-7777-4777-8777-777777777777",
+  "sessionId": "ffffffff-ffff-4fff-8fff-ffffffffffff",
+  "npcId": "merchant",
+  "playerId": "p1",
+  "question": "A区哪里能找到补给？",
+  "context": {
+    "hp": 60,
+    "ammo": 3,
+    "location": "base_a",
+    "npcAmmoStock": 5
+  }
+}
