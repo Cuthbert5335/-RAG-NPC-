@@ -1,6 +1,0 @@
-All 3D models, PBR textures, and HDRI skybox in this directory are downloaded from Poly Haven (https://polyhaven.com/) under the Creative Commons Zero (CC0 1.0 Universal) Public Domain Dedication.
-
-Assets included:
-- Skybox HDRI: kloofendal_48d_partly_cloudy_puresky (2K)
-- PBR Textures (1K): anti_slip_concrete, concrete_wall_008, dark_wood, metal_plate
-- 3D Models (1K FBX): ammo_box, medical_box, concrete_road_barrier_02, wooden_military_crate, Barrel_02, vintage_radio_transceiver, metal_toolbox, portable_generator, mounted_fluorescent_lights
