@@ -1,4 +1,0 @@
-Audio assets license attributions:
-- Weapon/Movement SFX (blaster, blaster_repeater, weapon_change, enemy_hurt, enemy_destroy, walking, jump_a/b, land): Kenney Starter Kit FPS (https://github.com/KenneyNL/Starter-Kit-FPS), MIT / CC0.
-- UI/Environment/Reload SFX (ui_switch, supply_chime, door_metal, reload_click): Code for FUKUI sound-cc0 (https://github.com/code4fukui/sound-cc0), CC0 / Unlicense.
-- Sfx/impact*: Kenney Impact Sounds, CC0.
