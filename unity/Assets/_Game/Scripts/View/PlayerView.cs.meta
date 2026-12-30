@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 97e107de1d374d78815fd01e21bed196
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - m_playerStats: {instanceID: 0}
+  - m_weaponConfig: {instanceID: 0}
+  - m_muzzleFlashPrefab: {instanceID: 0}
+  - m_hitEffectPrefab: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
